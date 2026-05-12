@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tổng hợp công việc - Trạm Y tế Phường Phước Thắng</title>
+<style>
+:root{--blue:#1a73e8;--blue-dk:#1557b0;--blue-lt:#e8f0fe;--green:#188038;--green-lt:#e6f4ea;--amber:#b45309;--amber-lt:#fef3c7;--red:#c5221f;--red-lt:#fce8e6;--gray:#5f6368;--gray-lt:#f1f3f4;--border:#dadce0;--text:#202124;--sub:#5f6368;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f8f9fa;color:var(--text);font-size:14px}
+.topbar{background:var(--blue);color:#fff;padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:54px;box-shadow:0 2px 4px rgba(0,0,0,.2);position:sticky;top:0;z-index:100}
+.topbar-title{font-size:15px;font-weight:600}.topbar-sub{font-size:12px;opacity:.85;margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.conn{display:flex;align-items:center;gap:5px;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:#fbbc04;flex-shrink:0}.dot.ok{background:#34a853}.dot.err{background:#ea4335}
+.user-badge{background:rgba(255,255,255,.2);padding:4px 10px;border-radius:999px;font-size:12px}
+.logout-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px}
+.logout-btn:hover{background:rgba(255,255,255,.25)}
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 54px);padding:20px}
+.login-card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.15);padding:32px 28px;width:100%;max-width:420px;position:relative}
+.login-card h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.login-card .lsub{font-size:13px;color:var(--sub);margin-bottom:20px}
+.khoa-list{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.khoa-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s}
+.khoa-item:hover{border-color:var(--blue);background:var(--blue-lt)}
+.khoa-item.active{border-color:var(--blue);background:var(--blue-lt)}
+.ki-icon{width:38px;height:38px;border-radius:50%;background:var(--blue-lt);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+.ki-name{font-size:14px;font-weight:500}
+.login-btn{width:100%;background:var(--blue);color:#fff;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.login-btn:hover{background:var(--blue-dk)}.login-btn:disabled{background:var(--gray);cursor:not-allowed}
+#admin-box{margin-bottom:14px;display:none}
+#admin-box input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit}
+#admin-box input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(26,115,232,.18)}
+.lerr{background:var(--red-lt);color:var(--red);padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:12px;display:none}
+
+#setup{background:#fff8e1;border:1px solid #ffc107;border-radius:var(--radius);padding:14px 16px;margin:12px;display:none}
+#setup h3{color:var(--amber);font-size:13px;margin-bottom:8px}
+#setup input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin:6px 0}
+#setup .sbtn{background:var(--blue);color:#fff;border:none;padding:8px 18px;border-radius:6px;cursor:pointer;font-size:13px}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.period{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.period label{font-size:13px;color:var(--sub)}
+.period select{padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;cursor:pointer}
+.tabs{display:flex;gap:3px;background:#fff;border-radius:var(--radius);padding:4px;box-shadow:var(--shadow);margin-bottom:12px;overflow-x:auto}
+.tab{flex:1;min-width:90px;padding:7px 10px;border:none;border-radius:6px;background:transparent;color:var(--sub);cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;transition:all .15s;text-align:center}
+.tab:hover{background:var(--gray-lt);color:var(--text)}.tab.active{background:var(--blue-lt);color:var(--blue)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}
+.sc{background:#fff;border-radius:var(--radius);padding:10px 12px;box-shadow:var(--shadow)}
+.sc-label{font-size:11px;color:var(--sub);margin-bottom:3px}.sc-val{font-size:22px;font-weight:600}
+.sc-val.g{color:var(--green)}.sc-val.a{color:var(--amber)}.sc-val.r{color:var(--red)}.sc-val.b{color:var(--blue)}
+.aform{background:#fff;border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);margin-bottom:12px}
+.aform h3{font-size:12px;font-weight:600;color:var(--sub);margin-bottom:8px}
+.frow{display:flex;gap:7px;flex-wrap:wrap}
+.frow input,.frow select{flex:1;min-width:130px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit}
+.frow input:focus,.frow select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(26,115,232,.18)}
+.abtn{background:var(--blue);color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap}
+.abtn:hover{background:var(--blue-dk)}.abtn:disabled{background:var(--gray);cursor:not-allowed}
+.ebtn{background:var(--green);color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500}
+.ebtn:hover{background:#145c2d}
+.twrap{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}
+.twrap table{width:100%;border-collapse:collapse}
+.twrap th{background:var(--gray-lt);padding:8px 10px;text-align:left;font-size:12px;font-weight:600;color:var(--sub);border-bottom:1px solid var(--border);white-space:nowrap}
+.twrap td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.twrap tr:last-child td{border-bottom:none}.twrap tr:hover td{background:#fafafa}
+.ii{width:100%;border:none;background:transparent;font-size:13px;font-family:inherit}
+.ii:focus{outline:1px solid var(--blue);border-radius:4px;padding:1px 4px;background:#fff}
+.is{width:100%;border:none;background:transparent;font-size:13px;font-family:inherit;cursor:pointer}
+.is:focus{outline:1px solid var(--blue);border-radius:4px;background:#fff}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.bd{background:var(--green-lt);color:var(--green)}.ba{background:var(--amber-lt);color:var(--amber)}.br{background:var(--red-lt);color:var(--red)}
+.dbtn{background:none;border:none;color:var(--sub);cursor:pointer;padding:3px 6px;border-radius:4px;font-size:15px}
+.dbtn:hover{color:var(--red);background:var(--red-lt)}
+.gh{background:var(--blue-lt)}.gh td{font-weight:600;color:var(--blue);font-size:13px;padding:9px 10px}
+.nh{background:#fafafa}.nh td{font-size:12px;color:var(--sub);font-weight:500;padding:5px 10px;font-style:italic}
+.nv-sec{margin-bottom:16px}
+.nv-sec h3{font-size:13px;font-weight:600;color:var(--blue);margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.nv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:7px}
+.nv-card{background:#fff;border:1px solid var(--border);border-radius:6px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center}
+.nv-name{font-size:13px;font-weight:500}
+.pill{font-size:11px;background:var(--blue-lt);color:var(--blue);padding:2px 8px;border-radius:999px;font-weight:500}
+.empty{text-align:center;padding:24px;color:var(--sub);font-style:italic;font-size:13px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9999;white-space:nowrap}
+#toast.show{opacity:1}
+@media(max-width:600px){.frow input,.frow select{min-width:100%}.abtn{width:100%;margin-top:4px}.twrap{overflow-x:auto}.twrap table{min-width:520px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><div class="topbar-title">Trạm Y tế phường Phước Thắng</div><div class="topbar-sub">Nhật ký công việc hàng ngày</div></div>
+  <div class="topbar-right">
+    <div class="conn"><span class="dot" id="cdot"></span><span id="clabel" style="font-size:12px">Đang kết nối...</span></div>
+    <span class="user-badge" id="user-badge" style="display:none"></span>
+    <button class="logout-btn" id="logout-btn" style="display:none" onclick="logout()">Đổi người</button>
+  </div>
+</div>
+
+<div id="login-screen">
+  <div class="login-card">
+    <h2>Xin chào! 👋</h2>
+    <div class="lsub">Trạm Y tế phường Phước Thắng — chọn khoa/phòng của bạn</div>
+    <div id="lerr" class="lerr"></div>
+    <div class="khoa-list" id="khoa-list"></div>
+    <div id="admin-box"><input type="password" id="admin-pass" placeholder="Nhập mật khẩu quản trị"></div>
+    <button class="login-btn" id="login-btn" onclick="doLogin()" disabled>Vào hệ thống</button>
+    <div style="text-align:center;margin-top:16px"><span id="admin-trigger" onclick="triggerAdmin()" style="font-size:11px;color:#dadce0;cursor:default;user-select:none">v1.0</span></div>
+  </div>
+</div>
+
+<div id="setup">
+  <h3>Cấu hình — Dán địa chỉ Web App URL vào đây</h3>
+  <p style="font-size:13px;margin-bottom:4px">Copy URL sau khi Triển khai Apps Script rồi dán vào ô bên dưới:</p>
+  <input type="text" id="url-inp" placeholder="https://script.google.com/macros/s/.../exec">
+  <button class="sbtn" onclick="saveUrl()">Lưu &amp; kết nối</button>
+</div>
+
+<div id="main-app" style="display:none">
+  <div class="wrap">
+    <div class="period">
+      <label>Tháng:</label>
+      <select id="sel-m" onchange="loadData()">
+        <option value="1">Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option>
+        <option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+        <option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option>
+        <option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
+      </select>
+      <select id="sel-y" onchange="loadData()">
+        <option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option>
+      </select>
+    </div>
+    <div class="tabs" id="tabs-wrap"></div>
+    <div id="content"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+var ADMIN_PASS = "PhuocThang@2026";
+var KHOA = ["Phong HC-Tong hop","Khoa Kham benh","Khoa Phong benh","Khoa Dan so","Diem Y te"];
+var KHOA_HIEN = ["Phòng HC-Tổng hợp","Khoa Khám bệnh","Khoa Phòng bệnh","Khoa Dân số","Điểm Y tế"];
+var KQ = ["Hoàn thành","Đang thực hiện","Chưa thực hiện"];
+var NV = [
+  {ten:"Nguyễn Thị Ngà",khoa:"Phòng HC-Tổng hợp"},{ten:"Bùi Thị Thanh Loan",khoa:"Phòng HC-Tổng hợp"},{ten:"Mai Ngọc Thúy",khoa:"Phòng HC-Tổng hợp"},
+  {ten:"Nguyễn Văn Tài",khoa:"Khoa Khám bệnh"},{ten:"Phạm Quang Anh",khoa:"Khoa Khám bệnh"},{ten:"Nguyễn Văn Nhiều",khoa:"Khoa Khám bệnh"},{ten:"Trần Thị Huệ",khoa:"Khoa Khám bệnh"},{ten:"Nguyễn Thị Yến",khoa:"Khoa Khám bệnh"},
+  {ten:"Lê Thị Mỹ Hạnh",khoa:"Khoa Phòng bệnh"},{ten:"Lê Thị Phương",khoa:"Khoa Phòng bệnh"},{ten:"Đặng Thị Như Quỳnh",khoa:"Khoa Phòng bệnh"},{ten:"Nguyễn Thị Dung",khoa:"Khoa Phòng bệnh"},{ten:"Phạm Thị Trúc Trinh",khoa:"Khoa Phòng bệnh"},{ten:"Mai Thị Vân Anh",khoa:"Khoa Phòng bệnh"},{ten:"Nguyễn Thị Pha",khoa:"Khoa Phòng bệnh"},{ten:"Lê Duy Thiện",khoa:"Khoa Phòng bệnh"},{ten:"Đinh Thị Hương Giang",khoa:"Khoa Phòng bệnh"},{ten:"Nguyễn Thị Nam Giang",khoa:"Khoa Phòng bệnh"},{ten:"Vũ Thanh Thảo",khoa:"Khoa Phòng bệnh"},{ten:"Vũ Lương Thiện",khoa:"Khoa Phòng bệnh"},{ten:"Phạm Ngọc Nam",khoa:"Khoa Phòng bệnh"},
+  {ten:"Hà Thị Hoàn",khoa:"Khoa Dân số"},{ten:"Tạ Thị Lan Phương",khoa:"Khoa Dân số"},{ten:"Tô Thị Hoan",khoa:"Khoa Dân số"},{ten:"Võ Thị Thu Hương",khoa:"Khoa Dân số"},{ten:"Nguyễn Thị Thanh Lượng",khoa:"Khoa Dân số"},{ten:"Mai Thị Thêu",khoa:"Khoa Dân số"},
+  {ten:"Chu Thị Châu Giang",khoa:"Điểm Y tế"},{ten:"Đàm Huy An",khoa:"Điểm Y tế"},{ten:"Phạm Thị Hồng Thắm",khoa:"Điểm Y tế"}
+];
+
+var activeTab="",allCV=[],allNV=[],cur=null,scriptUrl=localStorage.getItem("scriptUrl")||"https://script.google.com/macros/s/AKfycbyRPX--_LfHUcYw5xU3v4ym-jf1Oh9hMFJ2BXkETBXFVg1VWtZLu-khLdr4Hr7Q3TtV/exec",atc=0,selKhoa=null;
+
+window.addEventListener("load",function(){
+  buildKhoaList();
+  var s=sessionStorage.getItem("cur");
+  if(s){cur=JSON.parse(s);showApp();}
+});
+
+function buildKhoaList(){
+  var icons=["HC","KB","PB","DS","YT"];
+  var html="";
+  for(var i=0;i<KHOA_HIEN.length;i++){
+    html+='<div class="khoa-item" onclick="selK('+i+',this)"><div class="ki-icon">'+icons[i]+'</div><div class="ki-name">'+KHOA_HIEN[i]+'</div></div>';
+  }
+  document.getElementById("khoa-list").innerHTML=html;
+}
+
+function selK(i,el){
+  selKhoa=KHOA_HIEN[i];
+  document.querySelectorAll(".khoa-item").forEach(function(x){x.classList.remove("active");});
+  el.classList.add("active");
+  document.getElementById("login-btn").disabled=false;
+  document.getElementById("lerr").style.display="none";
+}
+
+function triggerAdmin(){
+  atc++;
+  if(atc>=5){
+    var b=document.getElementById("admin-box");
+    b.style.display=b.style.display==="none"?"block":"none";
+    atc=0;
+    if(b.style.display==="block") document.getElementById("admin-pass").focus();
+  }
+}
+
+document.addEventListener("keydown",function(e){
+  if(document.getElementById("admin-box").style.display==="block"&&e.key==="Enter") doLogin();
+});
+
+function doLogin(){
+  var abox=document.getElementById("admin-box"),ap=document.getElementById("admin-pass").value,err=document.getElementById("lerr");
+  if(abox.style.display==="block"&&ap){
+    if(ap===ADMIN_PASS){cur={ten:"Quản trị viên",khoa:"__ADMIN__",isAdmin:true};sessionStorage.setItem("cur",JSON.stringify(cur));err.style.display="none";showApp();}
+    else{err.textContent="Mật khẩu không đúng!";err.style.display="block";}
+    return;
+  }
+  if(!selKhoa){err.textContent="Vui lòng chọn khoa/phòng!";err.style.display="block";return;}
+  cur={ten:selKhoa,khoa:selKhoa,isAdmin:false};
+  sessionStorage.setItem("cur",JSON.stringify(cur));
+  err.style.display="none";showApp();
+}
+
+function logout(){
+  sessionStorage.removeItem("cur");cur=null;selKhoa=null;atc=0;
+  document.querySelectorAll(".khoa-item").forEach(function(x){x.classList.remove("active");});
+  document.getElementById("admin-pass").value="";
+  document.getElementById("admin-box").style.display="none";
+  document.getElementById("login-btn").disabled=true;
+  document.getElementById("lerr").style.display="none";
+  document.getElementById("main-app").style.display="none";
+  document.getElementById("login-screen").style.display="flex";
+  document.getElementById("user-badge").style.display="none";
+  document.getElementById("logout-btn").style.display="none";
+  document.getElementById("setup").style.display="none";
+}
+
+function showApp(){
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("main-app").style.display="block";
+  document.getElementById("user-badge").style.display="inline";
+  document.getElementById("user-badge").textContent=cur.isAdmin?"Quản trị viên":cur.khoa;
+  document.getElementById("logout-btn").style.display="inline";
+  if(cur.isAdmin&&!scriptUrl) document.getElementById("setup").style.display="block";
+  var now=new Date();
+  document.getElementById("sel-m").value=now.getMonth()+1;
+  document.getElementById("sel-y").value=now.getFullYear();
+  activeTab=cur.isAdmin?KHOA_HIEN[0]:cur.khoa;
+  if(scriptUrl){checkConn().then(function(){loadAll();});}
+  else{allNV=NV.slice();setDot("warn");renderTabs();renderContent();}
+}
+
+function setDot(s){
+  var d=document.getElementById("cdot"),l=document.getElementById("clabel");
+  if(s==="ok"){d.className="dot ok";l.textContent="Đã kết nối";}
+  if(s==="err"){d.className="dot err";l.textContent="Lỗi kết nối";}
+  if(s==="warn"){d.className="dot";l.textContent="Chưa cấu hình URL";}
+}
+
+async function apiGet(action,params){
+  if(!scriptUrl)return null;
+  try{var r=await fetch(scriptUrl+"?"+new URLSearchParams(Object.assign({action:action},params)).toString());return await r.json();}
+  catch(e){showToast("Lỗi kết nối!");return null;}
+}
+async function apiPost(body){
+  if(!scriptUrl)return null;
+  try{var r=await fetch(scriptUrl,{method:"POST",mode:"cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return await r.json();}
+  catch(e){showToast("Lỗi kết nối!");return null;}
+}
+async function checkConn(){var r=await apiGet("ping",{});setDot(r&&r.ok?"ok":"err");}
+
+function saveUrl(){
+  var v=document.getElementById("url-inp").value.trim();
+  if(!v){showToast("Vui lòng nhập URL!");return;}
+  scriptUrl=v;localStorage.setItem("scriptUrl",v);
+  document.getElementById("setup").style.display="none";
+  showToast("Đã lưu. Đang kết nối...");
+  checkConn().then(function(){loadAll();});
+}
+
+async function loadAll(){await Promise.all([loadData(),loadNV()]);}
+async function loadData(){
+  var m=document.getElementById("sel-m").value,y=document.getElementById("sel-y").value;
+  var r=await apiGet("getCongViec",{thang:m,nam:y});
+  if(r&&r.ok)allCV=r.data||[];
+  renderTabs();renderContent();
+}
+async function loadNV(){
+  var r=await apiGet("getNhanVien",{});
+  allNV=(r&&r.ok&&r.data&&r.data.length>0)?r.data:NV.slice();
+  renderTabs();renderContent();
+}
+
+function getTabs(){return cur.isAdmin?KHOA_HIEN.concat(["Tổng hợp","Nhân viên"]):[cur.khoa];}
+function renderTabs(){
+  var tabs=getTabs();
+  document.getElementById("tabs-wrap").innerHTML=tabs.map(function(t,i){
+    return '<button class="tab'+(activeTab===t?" active":"")+'" onclick="switchTab('+i+')">'+t+'</button>';
+  }).join("");
+}
+function switchTab(i){activeTab=getTabs()[i];renderTabs();renderContent();}
+
+function renderContent(){
+  if(!cur)return;
+  if(activeTab==="Nhân viên"){renderNV();return;}
+  if(activeTab==="Tổng hợp"){renderTH();return;}
+  renderKhoa(activeTab);
+}
+
+function nvK(k){return allNV.filter(function(n){return n.khoa===k;});}
+function mkB(kq){
+  if(kq==="Hoàn thành")return'<span class="badge bd">Hoàn thành</span>';
+  if(kq==="Đang thực hiện")return'<span class="badge ba">Đang thực hiện</span>';
+  return'<span class="badge br">Chưa thực hiện</span>';
+}
+function h(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function kqO(sel){return KQ.map(function(o){return'<option'+(o===sel?' selected':'')+'>'+o+'</option>';}).join("");}
+function nvO(khoa,sel){
+  var out='<option value="">-- Chọn --</option>';
+  nvK(khoa).forEach(function(n){out+='<option value="'+h(n.ten)+'"'+(n.ten===sel?' selected':'')+'>'+h(n.ten)+'</option>';});
+  return out;
+}
+
+function renderKhoa(khoa){
+  var rows=allCV.filter(function(r){return r.khoa===khoa;});
+  var done=rows.filter(function(r){return r.ketQua==="Hoàn thành";}).length;
+  var inp=rows.filter(function(r){return r.ketQua==="Đang thực hiện";}).length;
+  var pend=rows.filter(function(r){return r.ketQua==="Chưa thực hiện";}).length;
+  var pct=rows.length?Math.round(done/rows.length*100):0;
+  var m=document.getElementById("sel-m").value,y=document.getElementById("sel-y").value;
+  var tbody=rows.length===0?'<tr><td colspan="6" class="empty">Chưa có công việc nào trong tháng này</td></tr>'
+    :rows.map(function(r,i){
+      return'<tr><td style="width:30px;color:var(--sub)">'+(i+1)+'</td>'
+        +'<td><input class="ii" value="'+h(r.tenCongViec)+'" onchange="upd(\''+r.id+'\',\'tenCongViec\',this.value)"></td>'
+        +'<td style="min-width:145px"><select class="is" onchange="upd(\''+r.id+'\',\'nguoiPhuTrach\',this.value)">'+nvO(khoa,r.nguoiPhuTrach)+'</select></td>'
+        +'<td style="min-width:130px"><select class="is" onchange="upd(\''+r.id+'\',\'ketQua\',this.value)">'+kqO(r.ketQua)+'</select></td>'
+        +'<td><input class="ii" value="'+h(r.ghiChu)+'" onchange="upd(\''+r.id+'\',\'ghiChu\',this.value)"></td>'
+        +'<td style="width:34px"><button class="dbtn" onclick="delRow(\''+r.id+'\')" title="Xóa">✕</button></td></tr>';
+    }).join("");
+  document.getElementById("content").innerHTML=
+    '<div class="stats">'
+    +'<div class="sc"><div class="sc-label">Tổng công việc</div><div class="sc-val">'+rows.length+'</div></div>'
+    +'<div class="sc"><div class="sc-label">Hoàn thành</div><div class="sc-val g">'+done+'</div></div>'
+    +'<div class="sc"><div class="sc-label">Đang thực hiện</div><div class="sc-val a">'+inp+'</div></div>'
+    +'<div class="sc"><div class="sc-label">Chưa thực hiện</div><div class="sc-val r">'+pend+'</div></div>'
+    +'<div class="sc"><div class="sc-label">Tỷ lệ HT</div><div class="sc-val b">'+pct+'%</div></div>'
+    +'</div>'
+    +'<div class="aform"><h3>Thêm công việc — Tháng '+m+'/'+y+'</h3><div class="frow">'
+    +'<input id="inp-cv" placeholder="Tên công việc *" style="flex:2">'
+    +'<select id="inp-nv">'+nvO(khoa,"")+'</select>'
+    +'<select id="inp-kq">'+KQ.map(function(o){return'<option>'+o+'</option>';}).join("")+'</select>'
+    +'<input id="inp-gc" placeholder="Ghi chú / tồn tại">'
+    +'<button class="abtn" id="abtn" onclick="addRow()">Thêm</button>'
+    +'</div></div>'
+    +'<div class="twrap"><table><thead><tr>'
+    +'<th style="width:30px">STT</th><th>Tên công việc</th>'
+    +'<th style="min-width:145px">Người phụ trách</th>'
+    +'<th style="min-width:130px">Kết quả TH</th>'
+    +'<th>Ghi chú / Tồn tại</th><th></th>'
+    +'</tr></thead><tbody>'+tbody+'</tbody></table></div>';
+  ["inp-cv","inp-gc"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener("keydown",function(e){if(e.key==="Enter")addRow();});
+  });
+}
+
+function renderTH(){
+  var m=document.getElementById("sel-m").value,y=document.getElementById("sel-y").value;
+  var tA=0,dA=0,iA=0,pA=0;
+  var blocks=KHOA_HIEN.map(function(khoa){
+    var rows=allCV.filter(function(r){return r.khoa===khoa;});
+    var done=rows.filter(function(r){return r.ketQua==="Hoàn thành";}).length;
+    var inp=rows.filter(function(r){return r.ketQua==="Đang thực hiện";}).length;
+    var pend=rows.filter(function(r){return r.ketQua==="Chưa thực hiện";}).length;
+    tA+=rows.length;dA+=done;iA+=inp;pA+=pend;
+    var pct=rows.length?Math.round(done/rows.length*100):0;
+    var nvList=nvK(khoa),tbody="",stt=1;
+    nvList.forEach(function(nv){
+      var nr=rows.filter(function(r){return r.nguoiPhuTrach===nv.ten;});
+      if(!nr.length)return;
+      tbody+='<tr class="nh"><td colspan="5">👤 '+h(nv.ten)+' ('+nr.length+' công việc)</td></tr>';
+      nr.forEach(function(r){
+        tbody+='<tr><td style="width:30px;color:var(--sub)">'+(stt++)+'</td><td>'+h(r.tenCongViec)+'</td>'
+          +'<td style="width:140px;color:var(--sub);font-size:12px">'+h(r.nguoiPhuTrach||"—")+'</td>'
+          +'<td style="width:130px">'+mkB(r.ketQua)+'</td>'
+          +'<td style="font-size:12px;color:var(--sub)">'+h(r.ghiChu||"—")+'</td></tr>';
+      });
+    });
+    var noPT=rows.filter(function(r){return !r.nguoiPhuTrach;});
+    if(noPT.length){
+      tbody+='<tr class="nh"><td colspan="5" style="font-style:italic">Chưa phân công ('+noPT.length+')</td></tr>';
+      noPT.forEach(function(r){
+        tbody+='<tr><td style="width:30px;color:var(--sub)">'+(stt++)+'</td><td>'+h(r.tenCongViec)+'</td><td style="width:140px">—</td>'
+          +'<td style="width:130px">'+mkB(r.ketQua)+'</td>'
+          +'<td style="font-size:12px;color:var(--sub)">'+h(r.ghiChu||"—")+'</td></tr>';
+      });
+    }
+    if(!rows.length)tbody='<tr><td colspan="5" class="empty" style="padding:10px">Chưa có công việc</td></tr>';
+    return'<div class="twrap" style="margin-bottom:12px"><table>'
+      +'<thead><tr class="gh"><td colspan="5">📋 '+khoa+' — '+rows.length+' công việc — Hoàn thành: '+done+'/'+rows.length+' ('+pct+'%)</td></tr>'
+      +'<tr><th style="width:30px">STT</th><th>Tên công việc</th><th style="width:140px">Người phụ trách</th><th style="width:130px">Kết quả TH</th><th>Ghi chú / Tồn tại</th></tr></thead>'
+      +'<tbody>'+tbody+'</tbody></table></div>';
+  }).join("");
+  var pA2=tA?Math.round(dA/tA*100):0;
+  document.getElementById("content").innerHTML=
+    '<div class="stats">'
+    +'<div class="sc"><div class="sc-label">Tổng toàn trạm</div><div class="sc-val">'+tA+'</div></div>'
+    +'<div class="sc"><div class="sc-label">Hoàn thành</div><div class="sc-val g">'+dA+'</div></div>'
+    +'<div class="sc"><div class="sc-label">Đang thực hiện</div><div class="sc-val a">'+iA+'</div></div>'
+    +'<div class="sc"><div class="sc-label">Chưa thực hiện</div><div class="sc-val r">'+pA+'</div></div>'
+    +'<div class="sc"><div class="sc-label">Tỷ lệ HT toàn trạm</div><div class="sc-val b">'+pA2+'%</div></div>'
+    +'</div>'
+    +'<div style="display:flex;justify-content:flex-end;margin-bottom:10px">'
+    +'<button class="ebtn" onclick="exportCSV()">Xuất file Excel gửi sếp</button>'
+    +'</div>'+blocks;
+}
+
+function renderNV(){
+  var kO=KHOA_HIEN.map(function(k){return'<option value="'+h(k)+'">'+k+'</option>';}).join("");
+  var blocks=KHOA_HIEN.map(function(khoa){
+    var nvs=nvK(khoa);
+    var cards=nvs.length===0?'<div style="font-size:13px;color:var(--sub);font-style:italic">Chưa có nhân viên</div>'
+      :nvs.map(function(n){
+        return'<div class="nv-card"><div class="nv-name">'+h(n.ten)+'</div>'
+          +'<button class="dbtn" onclick="delNV(\''+n.id+'\')" title="Xóa">✕</button></div>';
+      }).join("");
+    return'<div class="nv-sec"><h3>🏥 '+khoa+' <span class="pill">'+nvs.length+' người</span></h3>'
+      +'<div class="nv-grid">'+cards+'</div></div>';
+  }).join("");
+  document.getElementById("content").innerHTML=
+    '<div class="aform" style="margin-bottom:14px"><h3>Thêm nhân viên mới</h3><div class="frow">'
+    +'<input id="inp-nv-ten" placeholder="Họ và tên *" style="flex:2">'
+    +'<select id="inp-nv-khoa">'+kO+'</select>'
+    +'<button class="abtn" onclick="addNV()">Thêm</button>'
+    +'</div></div>'+blocks;
+  var el=document.getElementById("inp-nv-ten");
+  if(el)el.addEventListener("keydown",function(e){if(e.key==="Enter")addNV();});
+}
+
+async function addRow(){
+  var cv=document.getElementById("inp-cv").value.trim();
+  if(!cv){document.getElementById("inp-cv").focus();showToast("Vui lòng nhập tên công việc!");return;}
+  var btn=document.getElementById("abtn");btn.disabled=true;btn.innerHTML='<span class="spin"></span>Đang lưu...';
+  var r=await apiPost({action:"addCongViec",thang:document.getElementById("sel-m").value,nam:document.getElementById("sel-y").value,
+    khoa:activeTab,tenCongViec:cv,nguoiPhuTrach:document.getElementById("inp-nv").value,
+    ketQua:document.getElementById("inp-kq").value,ghiChu:document.getElementById("inp-gc").value.trim()});
+  if(r&&r.ok){showToast("Đã lưu!");await loadData();}
+  else{showToast("Lỗi: "+(r?r.message:"Không rõ"));btn.disabled=false;btn.innerHTML="Thêm";}
+}
+
+var updT={};
+function upd(id,field,val){
+  var key=id+field;clearTimeout(updT[key]);
+  updT[key]=setTimeout(async function(){
+    var b={action:"updateCongViec",id:id};b[field]=val;
+    var r=await apiPost(b);
+    if(r&&r.ok)showToast("Đã cập nhật!");else showToast("Lỗi cập nhật!");
+  },700);
+}
+
+async function delRow(id){
+  if(!confirm("Xóa công việc này?"))return;
+  var r=await apiPost({action:"deleteCongViec",id:id});
+  if(r&&r.ok){showToast("Đã xóa!");await loadData();}else showToast("Lỗi xóa!");
+}
+
+async function addNV(){
+  var ten=document.getElementById("inp-nv-ten").value.trim();
+  if(!ten){document.getElementById("inp-nv-ten").focus();showToast("Vui lòng nhập họ tên!");return;}
+  var r=await apiPost({action:"addNhanVien",ten:ten,khoa:document.getElementById("inp-nv-khoa").value});
+  if(r&&r.ok){showToast("Đã thêm!");document.getElementById("inp-nv-ten").value="";await loadNV();}
+  else showToast("Lỗi!");
+}
+
+async function delNV(id){
+  if(!confirm("Xóa nhân viên này?"))return;
+  var r=await apiPost({action:"deleteNhanVien",id:id});
+  if(r&&r.ok){showToast("Đã xóa!");await loadNV();}else showToast("Lỗi!");
+}
+
+function exportCSV(){
+  var m=document.getElementById("sel-m").value,y=document.getElementById("sel-y").value;
+  var csv="\uFEFF"+"Khoa/Phòng,STT,Tên công việc,Người phụ trách,Kết quả TH,Ghi chú\n";
+  KHOA_HIEN.forEach(function(khoa){
+    var rows=allCV.filter(function(r){return r.khoa===khoa;});if(!rows.length)return;
+    var stt=1;
+    nvK(khoa).forEach(function(nv){
+      rows.filter(function(r){return r.nguoiPhuTrach===nv.ten;}).forEach(function(r){
+        csv+='"'+khoa+'",'+stt+++',"'+(r.tenCongViec||"")+'","'+(r.nguoiPhuTrach||"")+'","'+(r.ketQua||"")+'","'+(r.ghiChu||"")+'"\n';
+      });
+    });
+    rows.filter(function(r){return !r.nguoiPhuTrach;}).forEach(function(r){
+      csv+='"'+khoa+'",'+stt+++',"'+(r.tenCongViec||"")+'","","'+(r.ketQua||"")+'","'+(r.ghiChu||"")+'"\n';
+    });
+  });
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+  a.download="CongViec_Thang"+m+"_"+y+"_PhuocThang.csv";a.click();
+  showToast("Đã xuất file! Mở bằng Excel để in.");
+}
+
+function showToast(msg){
+  var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},2800);
+}
+</script>
+</body>
+</html>
